@@ -63,6 +63,10 @@ header button,.icon{background:#f1f5f9;border-radius:12px;padding:.5rem .8rem;fo
 .old{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);margin-top:.4rem;font-weight:500}
 main{position:fixed;inset:0;height:auto}
 .composer{padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
+#info{display:none;position:fixed;inset:0;z-index:9;overflow-y:auto;background:#fff;padding:1rem 1rem 5rem}
+#info:target{display:block}
+#info>*{max-width:40rem;margin-left:auto;margin-right:auto}
+#info h2{margin-top:1.8rem;font-size:1.15rem}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script></head><body><main>
   <header>
@@ -95,7 +99,7 @@ main{position:fixed;inset:0;height:auto}
       <textarea id="prompt" rows="1" maxlength="500" placeholder="संदेश लिखें..."></textarea>
       <button class="btn-blue" id="run" aria-label="भेजें">↑</button>
     </div>
-    <small>AI के जवाब गलत हो सकते हैं।</small>
+    <small>AI के जवाब गलत हो सकते हैं। <a href="#info">कीमत, संपर्क व Policy</a></small>
   </div>
   <aside id="drawer">
     <button class="btn-soft" id="close">✕ बंद करें</button>
@@ -118,9 +122,44 @@ main{position:fixed;inset:0;height:auto}
     </div>
   </div>
 
+    <p><a href="#info">कीमत, संपर्क, Privacy, Terms व Refund</a></p>
     <div id="chatList"></div>
   </aside>
 </main>
+<section id="info">
+<p><a href="#">← ऐप पर वापस जाएँ</a></p>
+<h1>मेरा साथी — Mera Shathi</h1>
+<p>An AI assistant in Hindi for astrology guidance (kundli, palmistry), photo prompts and invitation card text.</p>
+
+<h2>Pricing / कीमत</h2>
+<ul><li>Free: 5 questions per day</li><li>PRO ₹199: 100 questions per day for 30 days</li><li>PRO ₹499: 100 questions per day for 90 days</li></ul>
+<p>PRO is a one-time payment. It does not renew automatically. It is a digital service, activated online; nothing is shipped.</p>
+
+<h2>Contact Us / संपर्क</h2>
+<p>Email: <a href="mailto:kksjmd925@gmail.com">kksjmd925@gmail.com</a><br>Phone: <a href="tel:+919667533631">+91 9667533631</a></p>
+
+<h2>Refund and Cancellation Policy</h2>
+<p>If money was deducted but PRO was not activated, or you were charged twice, email us within 7 days with your payment ID. We will activate PRO or refund the amount. Approved refunds go to the original payment method, usually within 5–7 working days. Once PRO is active, the payment cannot be cancelled or refunded.</p>
+<p>पैसे कटे और PRO चालू न हुआ, या दो बार पैसे कटे, तो 7 दिन के अंदर payment ID के साथ email करें। PRO चालू होने के बाद refund नहीं होगा।</p>
+
+<h2>Privacy Policy</h2>
+<ul>
+<li>Google sign-in gives us your email address and a user ID.</li>
+<li>Your questions, birth details, photos and files are sent to Google’s Gemini AI to create the answer. We do not save them on our server.</li>
+<li>Recent chats are saved in your own browser. Clearing browser data removes them.</li>
+<li>We store your user ID, daily question count, PRO expiry date and payment IDs on Cloudflare.</li>
+<li>Payments are handled by Razorpay. We do not see or store your card or bank details.</li>
+<li>We do not sell your data. To ask for deletion, email us.</li>
+</ul>
+
+<h2>Terms of Use</h2>
+<ul>
+<li>You must be 18 or older to buy PRO.</li>
+<li>AI answers can be wrong. Astrology and palmistry are matters of belief, for guidance and entertainment only.</li>
+<li>Do not use the answers as medical, legal or financial advice.</li>
+<li>Upload only photos you have the right to use. Do not misuse the service.</li>
+</ul>
+</section>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";

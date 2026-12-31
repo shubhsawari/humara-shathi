@@ -110,6 +110,22 @@
       appId: "1:452360821325:web:7b8524a03b5d2cb87b1a04"
     }));
     setPersistence(auth, browserLocalPersistence).catch(() => {});
+const WORKER_URL = "https://restless-salad-f86b.kksjmd925.workers.dev";
+
+async function askWorker(user, mode, message, file) {
+  const token = await user.getIdToken();
+  const res = await fetch(`${WORKER_URL}/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({ uid: user.uid, mode, message, file })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok && data.reply) return data.reply;
+  return data.error || `[${mode}] सर्वर से जवाब नहीं मिला (${res.status})।`;
+}
 
     let currentUser = null;
     let attachedFile = null;

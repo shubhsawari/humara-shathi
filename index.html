@@ -14,7 +14,7 @@
       background: #f4f6fb;
       color: #18181b;
     }
-    .container { max-width: 520px; margin: 0 auto; }
+    .container { max-width: 540px; margin: 0 auto; }
     .header {
       display: flex;
       justify-content: space-between;
@@ -57,15 +57,19 @@
       align-items: center;
       margin-bottom: 10px;
     }
-    button {
+    button, select {
       border: none;
       border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
     }
-    .btn-primary { background: #2563eb; color: #ffffff; width: 100%; }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      width: 100%;
+      padding: 10px 16px;
+      font-weight: 600;
+    }
     .btn-primary:hover { background: #1d4ed8; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-outline {
@@ -74,6 +78,47 @@
       border: 1px solid #d4d4d8;
       padding: 7px 12px;
       font-size: 13px;
+      font-weight: 600;
+    }
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .mode-row select {
+      flex: 1;
+      min-width: 190px;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #18181b;
+    }
+    .attach-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .preview-box img {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
     }
     .stats {
       display: grid;
@@ -90,7 +135,7 @@
     .stat-box small { color: #64748b; display: block; }
     .stat-box strong { font-size: 18px; }
     .chat-box {
-      height: 310px;
+      height: 300px;
       overflow-y: auto;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -111,6 +156,12 @@
     }
     .msg.user { align-self: flex-end; background: #2563eb; color: #fff; }
     .msg.bot { align-self: flex-start; background: #e4e4e7; color: #18181b; }
+    .msg img {
+      max-width: 180px;
+      border-radius: 8px;
+      display: block;
+      margin-top: 6px;
+    }
     .chat-form { display: flex; gap: 8px; }
     .chat-form input {
       flex: 1;
@@ -207,12 +258,40 @@
       <div id="chatTab" class="tab-panel" style="display:none;">
         <div class="card">
           <div class="card-top">
-            <h3>साथी चैट</h3>
+            <h3>साथी AI</h3>
             <button id="clearChatBtn" class="btn-outline" type="button">Clear</button>
           </div>
+
+          <div class="mode-row">
+            <label for="aiMode" style="font-size:13px; font-weight:600;">सेवा:</label>
+            <select id="aiMode">
+              <option value="general">सामान्य चैट</option>
+              <option value="kundli">कुंडली विश्लेषण</option>
+              <option value="hastrekha">हस्तरेखा (Palm Reading)</option>
+              <option value="samudrik">समुद्रशास्त्र</option>
+              <option value="photo_prompt">फ़ोटो प्रॉम्प्ट</option>
+              <option value="invitation">निमंत्रण कार्ड</option>
+            </select>
+          </div>
+
+          <div class="attach-bar">
+            <input id="fileInput" type="file" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none;" />
+            <button id="attachBtn" class="btn-outline" type="button">फ़ाइल / फ़ोटो अपलोड करें</button>
+            <span id="modeHint" style="font-size:12px; color:#52525b;">फ़ोटो या PDF जोड़ सकते हैं</span>
+          </div>
+
+          <div id="previewBox" class="preview-box">
+            <img id="previewImg" alt="Preview" style="display:none;" />
+            <div style="flex:1; min-width:0;">
+              <strong id="previewName" style="display:block; word-break:break-all;"></strong>
+              <small id="previewMeta" style="color:#64748b;"></small>
+            </div>
+            <button id="removeFileBtn" class="btn-outline" type="button">हटाएँ</button>
+          </div>
+
           <div id="chatBox" class="chat-box"></div>
           <form id="chatForm" class="chat-form">
-            <input id="chatInput" type="text" placeholder="कुछ पूछें या लिखें..." autocomplete="off" />
+            <input id="chatInput" type="text" placeholder="कुछ पूछें या निर्देश लिखें..." autocomplete="off" />
             <button id="sendBtn" class="btn-primary" type="submit" style="width:auto;">भेजें</button>
           </form>
           <div id="chatNote" class="status" style="display:none;"></div>
@@ -261,6 +340,16 @@
     const RAZORPAY_KEY_ID = "rzp_live_KvLoiuXAndVbfX";
     const WORKER_CHAT_URL = "https://restless-salad-f86b.workers.dev/chat";
     const FREE_DAILY_LIMIT = 5;
+    const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB
+
+    const MODE_HINTS = {
+      general: "फ़ोटो या PDF जोड़ सकते हैं",
+      kundli: "कुंडली की फ़ोटो या PDF अपलोड करें",
+      hastrekha: "साफ़ रोशनी में हथेली की फ़ोटो अपलोड करें",
+      samudrik: "संबंधित फ़ोटो अपलोड करें",
+      photo_prompt: "रेफ़रेंस फ़ोटो जोड़ें (वैकल्पिक)",
+      invitation: "निमंत्रण कार्ड का सैंपल/फ़ोटो जोड़ें (वैकल्पिक)"
+    };
 
     const auth = getAuth(initializeApp({
       apiKey: "AIzaSyDgoSvnSAbx3PunEBqh51UdpJUgxaneWPA",
@@ -285,6 +374,15 @@
     const goChatBtn = document.getElementById("goChatBtn");
     const goPlansBtn = document.getElementById("goPlansBtn");
     const clearChatBtn = document.getElementById("clearChatBtn");
+    const aiMode = document.getElementById("aiMode");
+    const modeHint = document.getElementById("modeHint");
+    const fileInput = document.getElementById("fileInput");
+    const attachBtn = document.getElementById("attachBtn");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const previewName = document.getElementById("previewName");
+    const previewMeta = document.getElementById("previewMeta");
+    const removeFileBtn = document.getElementById("removeFileBtn");
     const chatBox = document.getElementById("chatBox");
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
@@ -295,6 +393,7 @@
 
     let currentUser = null;
     let selectedPlan = { amountPaise: 19900, name: "Basic Plan", label: "₹199" };
+    let attachedFile = null; // { name, type, size, dataUrl }
 
     const todayKey = () => new Date().toISOString().slice(0, 10);
 
@@ -309,6 +408,16 @@
         p.style.display = p.id === tabId ? "block" : "none";
       });
       if (tabId === "chatTab") chatInput.focus();
+    }
+
+    function clearAttachment() {
+      attachedFile = null;
+      fileInput.value = "";
+      previewBox.style.display = "none";
+      previewImg.style.display = "none";
+      previewImg.src = "";
+      previewName.textContent = "";
+      previewMeta.textContent = "";
     }
 
     function getPlanData(uid) {
@@ -329,18 +438,38 @@
       localStorage.setItem(`ms_usage_${uid}`, JSON.stringify(data));
     }
 
-    function appendMessage(role, text, save = true) {
+    function appendMessage(role, text, save = true, fileInfo = null) {
       const div = document.createElement("div");
       div.className = `msg ${role}`;
       div.textContent = text;
+
+      if (fileInfo && fileInfo.name) {
+        const tag = document.createElement("div");
+        tag.style.fontSize = "12px";
+        tag.style.opacity = "0.85";
+        tag.style.marginTop = "4px";
+        tag.textContent = `फ़ाइल: ${fileInfo.name}`;
+        div.appendChild(tag);
+
+        if (fileInfo.type && fileInfo.type.startsWith("image/") && fileInfo.dataUrl) {
+          const img = document.createElement("img");
+          img.src = fileInfo.dataUrl;
+          img.alt = fileInfo.name;
+          div.appendChild(img);
+        }
+      }
+
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
 
       if (save && currentUser) {
         const key = `ms_chat_${currentUser.uid}`;
         const list = JSON.parse(localStorage.getItem(key) || "[]");
-        list.push({ role, text });
-        localStorage.setItem(key, JSON.stringify(list.slice(-40)));
+        const storedFile = fileInfo
+          ? { name: fileInfo.name, type: fileInfo.type, dataUrl: fileInfo.type?.startsWith("image/") ? fileInfo.dataUrl : null }
+          : null;
+        list.push({ role, text, file: storedFile });
+        localStorage.setItem(key, JSON.stringify(list.slice(-30)));
       }
       return div;
     }
@@ -368,27 +497,26 @@
       chatBox.innerHTML = "";
       const list = JSON.parse(localStorage.getItem(`ms_chat_${uid}`) || "[]");
       if (list.length === 0) {
-        appendMessage("bot", "नमस्ते! मैं मेरा साथी हूँ। बताइए आज क्या मदद चाहिए?", false);
+        appendMessage("bot", "नमस्ते! कुंडली, हस्तरेखा, समुद्रशास्त्र, फ़ोटो प्रॉम्प्ट या निमंत्रण कार्ड के लिए फ़ाइल/फ़ोटो अपलोड करें।", false);
         return;
       }
-      list.forEach((m) => appendMessage(m.role, m.text, false));
+      list.forEach((m) => appendMessage(m.role, m.text, false, m.file || null));
     }
 
-    function fallbackReply(text) {
-      const q = text.toLowerCase();
-      if (q.includes("kya kar sakte") || q.includes("capabilities") || q.includes("help")) {
-        return "मैं आपकी चैट, रोज़मर्रा के सवाल, प्लान ट्रैकिंग और डैशबोर्ड में मदद कर सकता हूँ।";
-      }
-      if (q.includes("plan") || q.includes("price") || q.includes("payment")) {
-        return "Basic Plan ₹199 (30 दिन) और Pro Plan ₹499 (90 दिन) हैं — Plans टैब से Unlimited Chat अनलॉक कर सकते हैं।";
-      }
-      if (q.includes("hello") || q.includes("hi") || q.includes("namaste")) {
-        return "नमस्ते! आज किस विषय पर बात करनी है?";
-      }
-      return `मैंने आपका सवाल नोट कर लिया: "${text}". AI सर्वर जुड़ते ही इसका पूरा जवाब मिलेगा।`;
+    function fallbackReply(mode, text, file) {
+      const labels = {
+        general: "सामान्य चैट",
+        kundli: "कुंडली विश्लेषण",
+        hastrekha: "हस्तरेखा",
+        samudrik: "समुद्रशास्त्र",
+        photo_prompt: "फ़ोटो प्रॉम्प्ट",
+        invitation: "निमंत्रण कार्ड"
+      };
+      const filePart = file ? ` (फ़ाइल: ${file.name})` : "";
+      return `[${labels[mode] || mode}]${filePart} प्राप्त हुआ। "${text || "विश्लेषण"}" — AI सर्वर (/chat) जुड़ते ही इसका पूरा जवाब मिलेगा।`;
     }
 
-    async function getAIReply(user, message) {
+    async function getAIReply(user, mode, message, file) {
       try {
         const token = await user.getIdToken();
         const res = await fetch(WORKER_CHAT_URL, {
@@ -397,145 +525,57 @@
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
           },
-          body: JSON.stringify({ message, uid: user.uid })
+          body: JSON.stringify({
+            uid: user.uid,
+            mode,
+            message,
+            file: file ? { name: file.name, type: file.type, dataUrl: file.dataUrl } : null
+          })
         });
-        if (!res.ok) return fallbackReply(message);
+        if (!res.ok) return fallbackReply(mode, message, file);
         const data = await res.json();
-        return data.reply || data.answer || fallbackReply(message);
+        return data.reply || data.answer || fallbackReply(mode, message, file);
       } catch {
-        return fallbackReply(message);
+        return fallbackReply(mode, message, file);
       }
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.onclick = () => switchTab(btn.dataset.tab);
-    });
-    goChatBtn.onclick = () => switchTab("chatTab");
-    goPlansBtn.onclick = () => switchTab("plansTab");
-
-    clearChatBtn.onclick = () => {
-      if (!currentUser) return;
-      localStorage.removeItem(`ms_chat_${currentUser.uid}`);
-      loadChatHistory(currentUser.uid);
-      chatNote.style.display = "none";
+    aiMode.onchange = () => {
+      modeHint.textContent = MODE_HINTS[aiMode.value] || "फ़ोटो या PDF जोड़ सकते हैं";
     };
 
-    document.querySelectorAll(".plan-item").forEach((item) => {
-      item.onclick = () => {
-        document.querySelectorAll(".plan-item").forEach((i) => i.classList.remove("selected"));
-        item.classList.add("selected");
-        const amountPaise = Number(item.dataset.amount);
-        const name = item.dataset.name;
-        const label = `₹${amountPaise / 100}`;
-        selectedPlan = { amountPaise, name, label };
-        payBtn.textContent = `Razorpay से ${label} पेमेंट करें`;
-      };
-    });
+    attachBtn.onclick = () => fileInput.click();
+    removeFileBtn.onclick = clearAttachment;
 
-    onAuthStateChanged(auth, (u) => {
-      currentUser = u;
-      if (!u) {
-        loginView.style.display = "block";
-        appView.style.display = "none";
-        logoutBtn.style.display = "none";
+    fileInput.onchange = () => {
+      const f = fileInput.files?.[0];
+      if (!f) return;
+      if (f.size > MAX_FILE_BYTES) {
+        showStatus(chatNote, "फ़ाइल 4 MB से बड़ी है। कृपया छोटी फ़ाइल चुनें।");
+        fileInput.value = "";
         return;
       }
-      loginView.style.display = "none";
-      appView.style.display = "block";
-      logoutBtn.style.display = "inline-block";
-      userName.textContent = u.displayName || "User";
-      userEmail.textContent = u.email || "";
-      refreshDashboard(u.uid);
-      loadChatHistory(u.uid);
-    });
-
-    loginBtn.onclick = async () => {
-      showStatus(loginStatus, "Google लॉगिन खुल रहा है...");
-      try {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        await signInWithPopup(auth, provider);
-        loginStatus.style.display = "none";
-      } catch (e) {
-        showStatus(loginStatus, `लॉगिन एरर: ${e.code || ""} ${e.message}`);
-      }
-    };
-
-    logoutBtn.onclick = async () => {
-      await signOut(auth);
-      paymentStatus.style.display = "none";
       chatNote.style.display = "none";
-    };
-
-    chatForm.onsubmit = async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const text = chatInput.value.trim();
-      if (!text) return;
-
-      const plan = getPlanData(currentUser.uid);
-      const usage = getUsageData(currentUser.uid);
-
-      if (!plan && usage.count >= FREE_DAILY_LIMIT) {
-        showStatus(chatNote, `Free प्लान की आज की ${FREE_DAILY_LIMIT} मैसेज लिमिट पूरी हो गई। Plans टैब से अपग्रेड करें।`);
-        return;
-      }
-
-      chatNote.style.display = "none";
-      appendMessage("user", text);
-      chatInput.value = "";
-      chatInput.focus();
-
-      usage.count += 1;
-      saveUsageData(currentUser.uid, usage);
-      refreshDashboard(currentUser.uid);
-
-      sendBtn.disabled = true;
-      const typingBubble = appendMessage("bot", "सोच रहा हूँ...", false);
-
-      const reply = await getAIReply(currentUser, text);
-      typingBubble.remove();
-      appendMessage("bot", reply);
-      sendBtn.disabled = false;
-      chatInput.focus();
-    };
-
-    payBtn.onclick = () => {
-      if (!currentUser) return;
-      showStatus(paymentStatus, "Razorpay खुल रहा है...");
-
-      const options = {
-        key: RAZORPAY_KEY_ID,
-        amount: selectedPlan.amountPaise,
-        currency: "INR",
-        name: "मेरा साथी",
-        description: selectedPlan.name,
-        prefill: {
-          name: currentUser.displayName || "",
-          email: currentUser.email || ""
-        },
-        handler: function (response) {
-          const record = {
-            planName: selectedPlan.name,
-            amountLabel: selectedPlan.label,
-            paymentId: response.razorpay_payment_id,
-            date: new Date().toLocaleString("en-IN")
-          };
-          localStorage.setItem(`ms_plan_${currentUser.uid}`, JSON.stringify(record));
-          refreshDashboard(currentUser.uid);
-          showStatus(paymentStatus, `पेमेंट सफल!\nPayment ID: ${response.razorpay_payment_id}`);
-        },
-        modal: {
-          ondismiss: () => showStatus(paymentStatus, "पेमेंट रद्द किया गया।")
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedFile = {
+          name: f.name,
+          type: f.type || "application/octet-stream",
+          size: f.size,
+          dataUrl: reader.result
+        };
+        previewBox.style.display = "flex";
+        previewName.textContent = f.name;
+        previewMeta.textContent = `${(f.size / 1024).toFixed(1)} KB`;
+        if (attachedFile.type.startsWith("image/")) {
+          previewImg.src = attachedFile.dataUrl;
+          previewImg.style.display = "block";
+        } else {
+          previewImg.style.display = "none";
         }
       };
-
-      const rzp = new Razorpay(options);
-      rzp.on("payment.failed", (resp) => {
-        showStatus(paymentStatus, `पेमेंट फेल: ${resp.error?.description || "Unknown error"}`);
-      });
-      rzp.open();
+      reader.readAsDataURL(f);
     };
-  </script>
-</body>
-</html>
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      bt

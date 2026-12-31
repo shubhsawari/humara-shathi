@@ -1,367 +1,10 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>मेरा साथी</title>
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface-soft: #f1f5f9;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --accent: #2563eb;
-      --accent-dark: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --pro: #d97706;
-      --pro-bg: #fef3c7;
-      --err-bg: #fee2e2;
-      --err-ink: #991b1b;
-      --radius: 16px;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-      line-height: 1.55;
-      padding: 14px 12px 80px;
-    }
-
-    .wrap { max-width: 640px; margin: 0 auto; }
-
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding: 4px 2px;
-    }
-
-    .brand h1 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
-    .brand .sub { font-size: 0.82rem; color: var(--muted); }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    .account-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .user-info { display: flex; align-items: center; gap: 10px; }
-
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      object-fit: cover;
-      border: 1px solid #bfdbfe;
-    }
-
-    .email { font-size: 0.9rem; font-weight: 600; word-break: break-all; }
-
-    .pill {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      color: var(--muted);
-      font-weight: 700;
-      margin-left: 4px;
-    }
-
-    .pill.pro {
-      background: var(--pro-bg);
-      color: var(--pro);
-      border: 1px solid #fde68a;
-    }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-
-    button {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: var(--accent-dark); }
-    button.pro-btn { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; }
-
-    .modes {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface-soft);
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 12px;
-    }
-
-    .mode-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 0.84rem;
-      background: transparent;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .mode-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
-    }
-
-    .sub-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-
-    .sub-btn {
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      background: var(--surface-soft);
-      border: 1px solid transparent;
-      color: var(--muted);
-    }
-
-    .sub-btn.active { background: var(--accent-soft); border-color: #93c5fd; color: var(--accent); }
-
-    .upload-zone {
-      border: 1.5px dashed #cbd5e1;
-      background: #f8fafc;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      margin-bottom: 12px;
-      cursor: pointer;
-    }
-
-    .upload-zone:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .upload-label { font-size: 0.86rem; color: var(--muted); display: block; }
-    .upload-label strong { color: var(--accent); }
-
-    .preview-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-
-    .preview-item {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .preview-item img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; }
-    .file-pill { font-size: 0.78rem; padding: 4px 8px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .remove-btn {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border-radius: 50%;
-      background: #ef4444;
-      color: #fff;
-      border: none;
-      font-size: 12px;
-      line-height: 22px;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 110px;
-      resize: vertical;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: var(--ink);
-      background: #fcfcfd;
-      font-family: inherit;
-      outline: none;
-    }
-
-    textarea:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .toolbar button.primary { flex: 1; min-width: 130px; }
-
-    .output-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border-left: 4px solid var(--accent);
-      white-space: pre-wrap;
-      font-size: 0.94rem;
-      line-height: 1.65;
-      min-height: 80px;
-    }
-
-    .output-box.error { background: var(--err-bg); color: var(--err-ink); border-left-color: #ef4444; }
-    .note { margin-top: 10px; font-size: 0.78rem; color: var(--muted); text-align: center; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border-radius: 18px;
-      max-width: 420px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
-    }
-
-    .modal h2 { margin: 0 0 6px; font-size: 1.2rem; }
-    .modal ul { padding-left: 18px; font-size: 0.9rem; margin: 12px 0 16px; }
-    .modal li { margin-bottom: 6px; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="header">
-      <div class="brand">
-        <h1>मेरा साथी</h1>
-        <div class="sub">सीधा, शांत, काम की बात</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div id="loggedOut">
-        <div class="sub" style="margin-bottom:10px;">अपना डेटा और PRO प्लान सेव रखने के लिए Google से साइन इन करें।</div>
-        <button id="loginBtn" class="primary" style="width:100%;">Google से लॉगिन करें</button>
-      </div>
-
-      <div id="loggedIn" style="display:none;">
-        <div class="account-row">
-          <div class="user-info">
-            <img id="userAvatar" class="avatar" alt="U" style="display:none;" />
-            <div id="userInitial" class="avatar">U</div>
-            <div>
-              <div id="userEmail" class="email"></div>
-              <span id="planBadge" class="pill">FREE</span>
-            </div>
-          </div>
-        </div>
-        <div class="actions">
-          <button id="proBtn" class="pro-btn">PRO लें – ₹99 (30 दिन)</button>
-          <button id="statusBtn">स्टेटस जाँचें</button>
-          <button id="logoutBtn">लॉगआउट</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="modes">
-        <button class="mode-btn active" data-mode="astro">कुंडली व हस्तरेखा</button>
-        <button class="mode-btn" data-mode="photo">फ़ोटो प्रॉम्प्ट</button>
-        <button class="mode-btn" data-mode="invite">निमंत्रण कार्ड</button>
-      </div>
-
-      <div id="astroSubModes" class="sub-modes">
-        <button class="sub-btn active" data-sub="kundli">कुंडली</button>
-        <button class="sub-btn" data-sub="hastrekha">हस्तरेखा</button>
-        <button class="sub-btn" data-sub="samudrik">सामुद्रिक शास्त्र</button>
-      </div>
-
-      <div class="upload-zone" id="uploadZone">
-        <input type="file" id="fileInput" accept="image/*,.pdf" multiple style="display:none;" />
-        <span class="upload-label">
-          <strong>फ़ोटो या फ़ाइल चुनें</strong> (हाथ/चेहरे की फ़ोटो, कुंडली PDF या रेफ़रेंस इमेज)
-        </span>
-        <div id="previewGrid" class="preview-grid"></div>
-      </div>
-
-      <textarea id="promptInput" placeholder="जैसे: 25/12/2007, दोपहर 12 बजे, नवादा (बिहार) — या कुंडली PDF अपलोड करें..."></textarea>
-
-      <div class="toolbar">
-        <button id="runBtn" class="primary">AI चलाएँ</button>
-        <button id="copyBtn">कॉपी करें</button>
-        <button id="clearBtn">साफ़ करें</button>
-      </div>
-
-      <div id="outputBox" class="output-box">यहाँ जवाब दिखेगा।</div>
-      <div class="note">AI के जवाब में गलती हो सकती है; ज्योतिष या महत्वपूर्ण फ़ैसलों में व्यावहारिक समझ साथ रखें।</div>
-    </div>
-  </div>
-
-  <div id="proModal" class="modal-backdrop">
-    <div class="modal">
-      <h2>मेरा साथी PRO — ₹99 / 30 दिन</h2>
-      <div class="sub">एक बार पेमेंट, कोई ऑटो-डेबिट नहीं।</div>
-      <ul>
-        <li>असीमित AI सवाल (कुंडली, हस्तरेखा, सामुद्रिक)</li>
-        <li>हाथ और चेहरे की फ़ोटो का विस्तृत विश्लेषण</li>
-        <li>तेज़ जवाब और HD फ़ोटो प्रॉम्प्ट</li>
-        <li>निमंत्रण कार्ड के प्रीमियम टेम्पलेट</li>
-      </ul>
-      <div class="actions" style="margin-top:0;">
-        <button id="payNowBtn" class="pro-btn" style="flex:1;">₹99 पेमेंट करें</button>
-        <button id="closeModalBtn">बंद करें</button>
-      </div>
-    </div>
-  </div>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
       signInWithRedirect,
+      signInWithPopup,
       getRedirectResult,
       signOut,
       onAuthStateChanged
@@ -380,7 +23,26 @@
       appId: "1:452360821325:web:7b8524a03b5d2cb87b1a04"
     };
 
-    const auth = getAuth(initializeApp(firebaseConfig));
+    const $ = (id) => document.getElementById(id);
+
+    function setOutput(text, isError = false) {
+      const box = $("outputBox");
+      if (!box) return;
+      box.textContent = text;
+      box.classList.toggle("error", isError);
+    }
+
+    window.addEventListener("error", (e) => {
+      setOutput("JS Error: " + e.message, true);
+    });
+
+    window.addEventListener("unhandledrejection", (e) => {
+      const r = e.reason || {};
+      setOutput("Auth Error (" + (r.code || "promise") + "): " + (r.message || r), true);
+    });
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
@@ -388,14 +50,6 @@
     let currentSubMode = "kundli";
     let sessionToken = localStorage.getItem("ms_token") || "";
     let uploadedFiles = [];
-
-    const $ = (id) => document.getElementById(id);
-
-    function setOutput(text, isError = false) {
-      const box = $("outputBox");
-      box.textContent = text;
-      box.classList.toggle("error", isError);
-    }
 
     const placeholders = {
       astro: {
@@ -520,7 +174,7 @@
         }
         await checkStatus();
       } catch (err) {
-        console.warn("Session sync issue:", err);
+        setOutput("Session sync issue: " + err.message, true);
       }
     }
 
@@ -542,7 +196,7 @@
     }
 
     getRedirectResult(auth).catch((err) => {
-      setOutput(`लॉगिन रीडायरेक्ट में दिक्कत (${err.code || "auth"}): ${err.message}`, true);
+      setOutput(`Redirect Error (${err.code || "auth"}): ${err.message}`, true);
     });
 
     onAuthStateChanged(auth, (user) => {
@@ -550,13 +204,21 @@
     });
 
     $("loginBtn").addEventListener("click", async () => {
-      $("loginBtn").disabled = true;
-      setOutput("Google लॉगिन पेज पर भेजा जा रहा है...");
+      const btn = $("loginBtn");
+      btn.disabled = true;
+      setOutput("Google लॉगिन शुरू हो रहा है...");
       try {
         await signInWithRedirect(auth, provider);
-      } catch (e) {
-        $("loginBtn").disabled = false;
-        setOutput(`लॉगिन में दिक्कत (${e.code || "auth"}): ${e.message}`, true);
+      } catch (err) {
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err2) {
+          btn.disabled = false;
+          setOutput(
+            `लॉगिन नहीं हो पाया (${err2.code || err.code || "auth"}): ${err2.message || err.message}`,
+            true
+          );
+        }
       }
     });
 
@@ -621,4 +283,35 @@
       setOutput("यहाँ जवाब दिखेगा।");
     });
 
-    $("runBtn").addEventListe
+    $("runBtn").addEventListener("click", async () => {
+      const prompt = $("promptInput").value.trim();
+      if (!prompt && uploadedFiles.length === 0) {
+        setOutput("पहले कुछ लिखें या कोई फ़ोटो/फ़ाइल अपलोड करें।", true);
+        return;
+      }
+      $("runBtn").disabled = true;
+      setOutput("सोच रहा हूँ, कृपया थोड़ा इंतज़ार करें...");
+      try {
+        const res = await fetch(`${WORKER_URL}/ai`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {})
+          },
+          body: JSON.stringify({
+            mode: currentMode,
+            subMode: currentMode === "astro" ? currentSubMode : undefined,
+            prompt,
+            files: uploadedFiles
+          })
+        });
+        const data = await res.json();
+        const text = (data.reply || data.error || "जवाब नहीं मिल पाया।").replace(/\*\*|__|`/g, "").trim();
+        setOutput(text, !data.reply);
+      } catch (e) {
+        setOutput(`कनेक्शन में दिक्कत आई: ${e.message}`, true);
+      } finally {
+        $("runBtn").disabled = false;
+      }
+    });
+  </script>

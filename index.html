@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b63f6">
 <link rel="manifest" href="/manifest.json">
 <title>मेरा साथी — Mera Shathi</title>
@@ -35,15 +35,69 @@ button:active{transform:scale(.98)}
 .preview{margin-top:.65rem;max-height:170px;width:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 textarea{width:100%;margin-top:.8rem;background:#fff;color:var(--text);border:2px solid var(--blue);border-radius:16px;padding:.85rem;font:inherit;resize:vertical}
 .actions{display:flex;gap:.5rem;margin-top:.8rem}
-.out-wrap{margin-top:.9rem;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;padding:.9rem;white-space:pre-wrap;font-size:.95rem;line-height:1.65}
+.out-wrap{margin-top:.6rem;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;padding:.9rem;font-size:.95rem;line-height:1.65}
 small{display:block;color:var(--muted);margin-top:.6rem;font-size:.78rem}
 [hidden]{display:none!important}
+#out{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:.5rem;margin-bottom:.2rem}
+.msg{white-space:pre-wrap;word-break:break-word;border-radius:14px;padding:.6rem .8rem;max-width:88%}
+.msg.user{align-self:flex-end;background:var(--blue);color:#fff}
+.msg.model{align-self:flex-start;background:#f1f5f9;border:1px solid var(--line)}
 #buy199,#buy499,#planBox{display:none!important}
+html,body{height:100%}
+body{min-height:0;padding:0}
+main{height:100dvh;display:flex;flex-direction:column;padding:0}
+header{display:flex;align-items:center;gap:.5rem;padding:.5rem .7rem;background:#fff;border-bottom:1px solid var(--line)}
+header b{flex:1;font-size:1.1rem}
+header button,.icon{background:#f1f5f9;border-radius:12px;padding:.5rem .8rem;font-weight:700;cursor:pointer}
+.modes{padding:.4rem .7rem}
+.modes .subtabs{margin:.4rem 0 0}
+#out{flex:1;min-height:0;max-height:none;margin:0;border:0;border-radius:0;background:transparent;padding:.8rem}
+.composer{background:#fff;border-top:1px solid var(--line);padding:.5rem .7rem calc(.5rem + env(safe-area-inset-bottom))}
+.row{display:flex;align-items:flex-end;gap:.45rem}
+.row textarea{flex:1;margin:0;resize:none;max-height:8rem;padding:.55rem .8rem;border-width:1px}
+.row .btn-blue{width:auto}
+.drop.icon{border:0}
+#fileLabel.name{display:block}
+.composer small{text-align:center;margin:.3rem 0 0}
+.preview{max-height:80px;width:auto;margin:0 0 .4rem}
+#drawer{position:fixed;inset:0 auto 0 0;width:85%;max-width:22rem;overflow-y:auto;background:var(--bg);padding:.8rem;box-shadow:0 0 0 100vmax rgba(15,23,42,.4);z-index:5}
+.old{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);margin-top:.4rem;font-weight:500}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script></head><body><main>
-  <h1>मेरा साथी</h1>
-  <div class="sub">सीधा, शांत, काम की बात</div>
+  <header>
+    <button id="menu" aria-label="मेन्यू">☰</button>
+    <b>मेरा साथी</b>
+    <button id="copy">कॉपी</button>
+    <button id="newChat" type="button">＋ नई चैट</button>
+  </header>
+  <div class="modes">
+    <div class="tabs">
+      <button class="tab on" data-group="astroGroup" data-mode="kundli">कुंडली व हस्तरेखा</button>
+      <button class="tab" data-group="none" data-mode="photo">फ़ोटो प्रॉम्प्ट</button>
+      <button class="tab" data-group="none" data-mode="invite">निमंत्रण कार्ड</button>
+    </div>
 
+    <div class="subtabs" id="astroGroup">
+      <button class="subtab on" data-mode="kundli">कुंडली</button>
+      <button class="subtab" data-mode="palmistry">हस्तरेखा</button>
+      <button class="subtab" data-mode="samudrik">सामुद्रिक शास्त्र</button>
+    </div>
+
+  </div>
+  <div class="out-wrap" id="out">नमस्ते! अपना सवाल नीचे लिखें।</div>
+  <div class="composer">
+    <img id="preview" class="preview" alt="Preview" hidden>
+    <small id="fileLabel" hidden></small>
+    <div class="row">
+      <label class="icon" for="fileInput" aria-label="फ़ाइल जोड़ें">📎</label>
+      <input id="fileInput" type="file" accept="image/*,application/pdf" hidden>
+      <textarea id="prompt" rows="1" maxlength="500" placeholder="संदेश लिखें..."></textarea>
+      <button class="btn-blue" id="run" aria-label="भेजें">↑</button>
+    </div>
+    <small>AI के जवाब गलत हो सकते हैं।</small>
+  </div>
+  <aside id="drawer">
+    <button class="btn-soft" id="close">✕ बंद करें</button>
   <div class="card">
     <p class="auth-note" id="who">अपना डेटा और PRO प्लान सेव रखने के लिए Google से साइन इन करें।</p>
     <div class="user-line" id="userMeta" hidden>
@@ -63,36 +117,8 @@ small{display:block;color:var(--muted);margin-top:.6rem;font-size:.78rem}
     </div>
   </div>
 
-  <div class="card">
-    <div class="tabs">
-      <button class="tab on" data-group="astroGroup" data-mode="kundli">कुंडली व हस्तरेखा</button>
-      <button class="tab" data-group="none" data-mode="photo">फ़ोटो प्रॉम्प्ट</button>
-      <button class="tab" data-group="none" data-mode="invite">निमंत्रण कार्ड</button>
-    </div>
-
-    <div class="subtabs" id="astroGroup">
-      <button class="subtab on" data-mode="kundli">कुंडली</button>
-      <button class="subtab" data-mode="palmistry">हस्तरेखा</button>
-      <button class="subtab" data-mode="samudrik">सामुद्रिक शास्त्र</button>
-    </div>
-
-    <label class="drop" for="fileInput">
-      <span id="fileLabel">फ़ोटो या फ़ाइल चुनें (हाथ/चेहरे की फ़ोटो, कुंडली PDF या रेफ़रेंस इमेज)</span>
-      <input id="fileInput" type="file" accept="image/*,application/pdf">
-    </label>
-    <img id="preview" class="preview" alt="Preview" hidden>
-
-    <textarea id="prompt" rows="4" maxlength="500" placeholder="जैसे: 25/12/2007, दोपहर 12 बजे, नवादा (बिहार) — या कुंडली PDF अपलोड करें..."></textarea>
-
-    <div class="actions">
-      <button class="btn-blue inline" id="run">AI चलाएँ</button>
-      <button class="btn-soft" id="copy">कॉपी करें</button>
-      <button class="btn-soft" id="newChat" type="button">साफ़ करें</button>
-    </div>
-
-    <div class="out-wrap" id="out">यहाँ जवाब दिखेगा।</div>
-    <small>AI के जवाब गलत हो सकते हैं। ज्योतिष आस्था का विषय है।</small>
-  </div>
+    <div id="chatList"></div>
+  </aside>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -110,6 +136,50 @@ const auth = getAuth(initializeApp({
 
 const $ = i => document.getElementById(i);
 let token = "", userId = "", mode = "kundli", attachedFile = null;
+let chatHistory = [], chatId = Date.now();
+
+const storeKey = () => "chats_" + auth.currentUser?.uid;
+function savedChats() {
+  try { return JSON.parse(localStorage.getItem(storeKey())) || []; } catch { return []; }
+}
+function saveChat(id, items) {
+  const rest = savedChats().filter(c => c.id !== id);
+  try { localStorage.setItem(storeKey(), JSON.stringify([{ id, items }, ...rest].slice(0, 20))); } catch {}
+  showList();
+}
+function showList() {
+  $('chatList').textContent = "";
+  if (!auth.currentUser) return;
+  savedChats().forEach(c => {
+    const b = document.createElement('button');
+    b.className = "old";
+    b.textContent = c.items[0].text.slice(0, 40);
+    b.onclick = () => {
+      clearChat();
+      chatId = c.id;
+      chatHistory = c.items;
+      c.items.forEach(m => addMsg(m.role, m.text));
+      $('drawer').hidden = true;
+    };
+    $('chatList').appendChild(b);
+  });
+}
+
+function addMsg(role, text) {
+  if (!$('out').querySelector('.msg')) $('out').textContent = "";
+  const div = document.createElement('div');
+  div.className = "msg " + role;
+  div.textContent = text;
+  $('out').appendChild(div);
+  $('out').scrollTop = $('out').scrollHeight;
+  return div;
+}
+
+function clearChat() {
+  chatHistory = [];
+  chatId = Date.now();
+  $('out').textContent = "नमस्ते! अपना सवाल नीचे लिखें।";
+}
 
 const placeholders = {
   kundli: "जैसे: 25/12/2007, दोपहर 12 बजे, नवादा (बिहार) — या कुंडली PDF अपलोड करें...",
@@ -134,18 +204,22 @@ function setMode(nextMode) {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(t.dataset.mode));
 document.querySelectorAll('.subtab').forEach(s => s.onclick = () => setMode(s.dataset.mode));
 
+$('menu').onclick = () => { showList(); $('drawer').hidden = false; };
+$('close').onclick = () => { $('drawer').hidden = true; };
+
 $('fileInput').onchange = e => {
   const f = e.target.files?.[0];
   if (!f) {
     attachedFile = null;
     $('preview').hidden = true;
-    $('fileLabel').textContent = "फ़ोटो या फ़ाइल चुनें (हाथ/चेहरे की फ़ोटो, कुंडली PDF या रेफ़रेंस इमेज)";
+    $('fileLabel').hidden = true;
     return;
   }
   const reader = new FileReader();
   reader.onload = () => {
     attachedFile = { name: f.name, type: f.type, dataUrl: reader.result };
     $('fileLabel').textContent = "चुनी गई फ़ाइल: " + f.name;
+    $('fileLabel').hidden = false;
     if (f.type.startsWith("image/")) {
       $('preview').src = reader.result;
       $('preview').hidden = false;
@@ -172,7 +246,7 @@ async function api(path, body) {
 
 async function askWorker(user, currentMode, message, file) {
   const firebaseToken = await user.getIdToken();
-  const payload = { uid: user.uid, mode: currentMode, message, file };
+  const payload = { uid: user.uid, mode: currentMode, message, file, history: chatHistory.slice(-10) };
 
   const res = await fetch(WORKER + "/chat", {
     method: "POST",
@@ -201,6 +275,9 @@ async function sync() {
 
 onAuthStateChanged(auth, async u => {
   token = ""; userId = "";
+  clearChat();
+  showList();
+  $('drawer').hidden = !!u;
   $('login').hidden = !!u;
   $('userMeta').hidden = $('sync').hidden = $('logout').hidden = !u;
   $('buy199').hidden = $('buy499').hidden = $('planBox').hidden = true;
@@ -246,28 +323,42 @@ $('buy499').onclick = () => openCheckout(49900, "PRO ₹499 (3 महीने)"
 
 $('run').onclick = async () => {
   const prompt = $('prompt').value.trim();
-  if (!prompt && !attachedFile) return $('out').textContent = "पहले कुछ लिखें या फ़ोटो/फ़ाइल चुनें।";
-  if (!auth.currentUser) return $('out').textContent = "पहले लॉगिन करें।";
+  if (!prompt && !attachedFile) return $('prompt').focus();
+  if (!auth.currentUser) return alert("पहले लॉगिन करें।");
   $('run').disabled = true;
-  $('out').textContent = "जवाब तैयार हो रहा है...";
+  const file = attachedFile;
+  const id = chatId, items = chatHistory;
+  const shown = prompt || "📎 " + file.name;
+  const mine = addMsg("user", shown);
+  const wait = addMsg("model", "लिख रहा हूँ...");
   try {
-    $('out').textContent = await askWorker(auth.currentUser, mode, prompt, attachedFile);
+    const reply = (await askWorker(auth.currentUser, mode, prompt, file)).replace(/\*\*/g, "");
+    wait.textContent = reply;
+    items.push({ role: "user", text: shown }, { role: "model", text: reply });
+    saveChat(id, items);
+    $('prompt').value = "";
+    clearFile();
   } catch (e) {
-    $('out').textContent = e.message;
+    wait.textContent = e.message;
   }
+  $('out').scrollTop = mine.offsetTop - $('out').offsetTop;
   $('run').disabled = false;
 };
 
-$('copy').onclick = () => navigator.clipboard?.writeText($('out').textContent);
+$('copy').onclick = () => navigator.clipboard?.writeText(chatHistory.at(-1)?.text || "");
 
-$('newChat').onclick = () => {
-  $('prompt').value = "";
+function clearFile() {
   $('fileInput').value = "";
   attachedFile = null;
   $('preview').src = "";
   $('preview').hidden = true;
-  $('fileLabel').textContent = "फ़ोटो या फ़ाइल चुनें (हाथ/चेहरे की फ़ोटो, कुंडली PDF या रेफ़रेंस इमेज)";
-  $('out').textContent = "यहाँ जवाब दिखेगा।";
+  $('fileLabel').hidden = true;
+}
+
+$('newChat').onclick = () => {
+  $('prompt').value = "";
+  clearFile();
+  clearChat();
   $('prompt').focus();
 };
 

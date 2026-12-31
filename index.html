@@ -1,16 +1,57 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login Test</title>
+</head>
+<body>
+  <button id="loginBtn" type="button">Google से लॉगिन करें</button>
+  <pre id="outputBox">Ready</pre>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    const out = (t) => (document.getElementById("outputBox").textContent = t);
-    const auth = getAuth(initializeApp({ apiKey: "AIzaSyDgoSvnSAbx3PunEBqh51UdpJUgxaneWPA", authDomain: "humara-shathi.firebaseapp.com", projectId: "humara-shathi", appId: "1:452360821325:web:7b8524a03b5d2cb87b1a04" }));
-    getRedirectResult(auth)
-      .then((res) => out("Result: " + (res?.user?.email || "null") + " | curr: " + (auth.currentUser?.email || "null")))
-      .catch((e) => out("Redirect err: " + (e.code || "") + " " + e.message));
-    onAuthStateChanged(auth, (u) => {
-      if (u) out("AuthState: " + u.email);
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const out = (t) => {
+      document.getElementById("outputBox").textContent = t;
+    };
+
+    const app = initializeApp({
+      apiKey: "AIzaSyDgoSvnSAbx3PunEBqh51UdpJUgxaneWPA",
+      authDomain: window.location.hostname,
+      projectId: "humara-shathi",
+      appId: "1:452360821325:web:7b8524a03b5d2cb87b1a04"
     });
+
+    const auth = getAuth(app);
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res?.user) out("Redirect OK: " + res.user.email);
+      })
+      .catch((e) => out("Redirect err: " + (e.code || "") + " " + e.message));
+
+    onAuthStateChanged(auth, (u) => {
+      if (u) out("Logged in: " + u.email);
+    });
+
     document.getElementById("loginBtn").onclick = async () => {
       out("Redirecting...");
-      await signInWithRedirect(auth, new GoogleAuthProvider()).catch((e) => out("Click err: " + (e.code || "") + " " + e.message));
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithRedirect(auth, provider).catch((e) =>
+        out("Click err: " + (e.code || "") + " " + e.message)
+      );
     };
   </script>
+</body>
+</html>

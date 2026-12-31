@@ -22,6 +22,8 @@ button:active{transform:scale(.98)}
 .btn-blue.inline{width:auto;flex:1}
 .btn-pro{background:var(--ok);color:#fff;flex:1}
 .btn-soft{background:#f1f5f9;color:var(--text);border:1px solid var(--line)}
+.plan-box{display:grid;gap:.45rem;margin-top:.7rem}
+.plan-item{font-size:.84rem;color:#334155;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;background:#f1f5f9;padding:.3rem;border-radius:14px}
 .tab{background:transparent;color:#334155;padding:.62rem .4rem;font-size:.86rem;border-radius:11px}
 .tab.on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(15,23,42,.08)}
@@ -53,6 +55,10 @@ small{display:block;color:var(--muted);margin-top:.6rem;font-size:.78rem}
       <button class="btn-pro" id="buy499" hidden>PRO ₹499</button>
       <button class="btn-soft" id="sync" hidden>स्टेटस</button>
       <button class="btn-soft" id="logout" hidden>Logout</button>
+    </div>
+    <div class="plan-box" id="planBox" hidden>
+      <div class="plan-item"><b>₹199 (1 महीना):</b> कुंडली, हस्तरेखा, समुद्रशास्त्र, फ़ोटो/PDF विश्लेषण और नियमित उपयोग।</div>
+      <div class="plan-item"><b>₹499 (3 महीने):</b> वही सब लाभ 3 महीने तक, फ़ोटो प्रॉम्प्ट व कार्ड में ज़्यादा इस्तेमाल।</div>
     </div>
   </div>
 
@@ -189,7 +195,7 @@ async function askWorker(user, currentMode, message, file) {
 async function sync() {
   try {
     const s = await api('/status');
-    $('buy199').hidden = $('buy499').hidden = s.pro;
+    $('buy199').hidden = $('buy499').hidden = $('planBox').hidden = s.pro;
     $('planBadge').textContent = s.pro ? "PRO" : "FREE";
     $('emailTxt').textContent = auth.currentUser.email + (s.pro ? " • " + new Date(s.expiresAt).toLocaleDateString('hi-IN') + " तक" : "");
   } catch (e) {
@@ -201,7 +207,7 @@ onAuthStateChanged(auth, async u => {
   token = ""; userId = "";
   $('login').hidden = !!u;
   $('userMeta').hidden = $('sync').hidden = $('logout').hidden = !u;
-  $('buy199').hidden = $('buy499').hidden = true;
+  $('buy199').hidden = $('buy499').hidden = $('planBox').hidden = true;
   $('planBadge').textContent = "FREE";
   if (!u) {
     $('who').hidden = false;
@@ -239,8 +245,8 @@ function openCheckout(amount, planLabel) {
   }).open();
 }
 
-$('buy199').onclick = () => openCheckout(19900, "PRO ₹199");
-$('buy499').onclick = () => openCheckout(49900, "PRO ₹499");
+$('buy199').onclick = () => openCheckout(19900, "PRO ₹199 (1 महीना)");
+$('buy499').onclick = () => openCheckout(49900, "PRO ₹499 (3 महीने)");
 
 $('run').onclick = async () => {
   const prompt = $('prompt').value.trim();

@@ -38,6 +38,7 @@ textarea{width:100%;margin-top:.8rem;background:#fff;color:var(--text);border:2p
 .out-wrap{margin-top:.9rem;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;padding:.9rem;white-space:pre-wrap;font-size:.95rem;line-height:1.65}
 small{display:block;color:var(--muted);margin-top:.6rem;font-size:.78rem}
 [hidden]{display:none!important}
+#buy199,#buy499,#planBox{display:none!important}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script></head><body><main>
   <h1>मेरा साथी</h1>
@@ -173,23 +174,18 @@ async function askWorker(user, currentMode, message, file) {
   const firebaseToken = await user.getIdToken();
   const payload = { uid: user.uid, mode: currentMode, message, file };
 
-  for (const path of ["/chat", "/ai"]) {
-    const res = await fetch(WORKER + path, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + firebaseToken,
-        ...(token && { "X-Session-Token": token })
-      },
-      body: JSON.stringify(payload)
-    });
-    if (res.status === 404 && path === "/chat") continue;
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.reply) return data.reply;
-    if (!res.ok && path === "/chat") continue;
-    return data.error || `[${currentMode}] सर्वर से जवाब नहीं मिला (${res.status})।`;
-  }
-  return `[${currentMode}] सर्वर से जवाब नहीं मिला।`;
+  const res = await fetch(WORKER + "/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + firebaseToken,
+      ...(token && { "X-Session-Token": token })
+    },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok && data.reply) return data.reply;
+  throw new Error(data.error || `सर्वर से जवाब नहीं मिला (${res.status})।`);
 }
 
 async function sync() {

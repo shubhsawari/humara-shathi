@@ -42,7 +42,6 @@ small{display:block;color:var(--muted);margin-top:.6rem;font-size:.78rem}
 .msg{white-space:pre-wrap;word-break:break-word;border-radius:14px;padding:.6rem .8rem;max-width:88%}
 .msg.user{align-self:flex-end;background:var(--blue);color:#fff}
 .msg.model{align-self:flex-start;background:#f1f5f9;border:1px solid var(--line)}
-#buy199,#buy499,#planBox{display:none!important}
 html,body{height:100%}
 body{min-height:0;padding:0}
 main{height:100dvh;display:flex;flex-direction:column;padding:0}
@@ -62,6 +61,8 @@ header button,.icon{background:#f1f5f9;border-radius:12px;padding:.5rem .8rem;fo
 .preview{max-height:80px;width:auto;margin:0 0 .4rem}
 #drawer{position:fixed;inset:0 auto 0 0;width:85%;max-width:22rem;overflow-y:auto;background:var(--bg);padding:.8rem;box-shadow:0 0 0 100vmax rgba(15,23,42,.4);z-index:5}
 .old{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);margin-top:.4rem;font-weight:500}
+main{position:fixed;inset:0;height:auto}
+.composer{padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script></head><body><main>
   <header>
@@ -112,8 +113,8 @@ header button,.icon{background:#f1f5f9;border-radius:12px;padding:.5rem .8rem;fo
       <button class="btn-soft" id="logout" hidden>Logout</button>
     </div>
     <div class="plan-box" id="planBox" hidden>
-      <div class="plan-item"><b>₹199 (1 महीना):</b> कुंडली, हस्तरेखा, समुद्रशास्त्र, फ़ोटो/PDF विश्लेषण और नियमित उपयोग।</div>
-      <div class="plan-item"><b>₹499 (3 महीने):</b> वही सब लाभ 3 महीने तक, फ़ोटो प्रॉम्प्ट व कार्ड में ज़्यादा इस्तेमाल।</div>
+      <div class="plan-item"><b>₹199 (1 महीना):</b> 30 दिन तक रोज़ 100 सवाल।</div>
+      <div class="plan-item"><b>₹499 (3 महीने):</b> 90 दिन तक रोज़ 100 सवाल।</div>
     </div>
   </div>
 
@@ -126,7 +127,6 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} f
 
 const WORKER = "https://restless-salad-f86b.kksjmd925.workers.dev";
 const APP_ID = "mera_shathi";
-const RAZORPAY_KEY = "rzp_live_KvLoiuXAndVbfX";
 
 const auth = getAuth(initializeApp({
   apiKey: "AIzaSyDPrg6Mt2HDxdfvKvnZFEmpAchCAnnbF2U",
@@ -231,11 +231,12 @@ $('fileInput').onchange = e => {
 };
 
 async function api(path, body) {
+  const idToken = await auth.currentUser?.getIdToken();
   const r = await fetch(WORKER + path, {
     method: body ? "POST" : "GET",
     headers: {
       ...(body && { "Content-Type": "application/json" }),
-      ...(token && { Authorization: "Bearer " + token })
+      ...(idToken && { Authorization: "Bearer " + idToken })
     },
     body: body && JSON.stringify(body)
   });
@@ -265,7 +266,7 @@ async function askWorker(user, currentMode, message, file) {
 async function sync() {
   try {
     const s = await api('/status');
-    $('buy199').hidden = $('buy499').hidden = $('planBox').hidden = s.pro;
+    $('buy199').hidden = $('buy499').hidden = $('planBox').hidden = s.pro || !s.pay;
     $('planBadge').textContent = s.pro ? "PRO" : "FREE";
     $('emailTxt').textContent = auth.currentUser.email + (s.pro ? " • " + new Date(s.expiresAt).toLocaleDateString('hi-IN') + " तक" : "");
   } catch (e) {
@@ -306,20 +307,26 @@ $('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch
 $('logout').onclick = () => signOut(auth);
 $('sync').onclick = sync;
 
-function openCheckout(amount, planLabel) {
-  if (!token) return alert("पहले लॉगिन पूरा होने दें।");
+async function openCheckout(plan, planLabel) {
   if (!window.Razorpay) return alert("Razorpay लोड नहीं हुआ, इंटरनेट जाँचें।");
-  new Razorpay({
-    key: RAZORPAY_KEY, amount, currency: "INR",
-    name: "Mera Shathi PRO", description: planLabel,
-    prefill: { email: auth.currentUser.email },
-    notes: { app_id: APP_ID, user_id: userId, plan: planLabel },
-    handler: () => { $('emailTxt').textContent = "पेमेंट मिला, PRO चालू हो रहा है..."; setTimeout(sync, 4000); }
-  }).open();
+  try {
+    const order = await api("/order", { plan });
+    new Razorpay({
+      key: order.keyId, order_id: order.orderId, amount: order.amount, currency: "INR",
+      name: "Mera Shathi PRO", description: planLabel,
+      prefill: { email: auth.currentUser.email },
+      handler: async res => {
+        try { await api("/verify", res); await sync(); alert("PRO चालू हो गया!"); }
+        catch (e) { alert(e.message); }
+      }
+    }).open();
+  } catch (e) {
+    alert(e.message);
+  }
 }
 
-$('buy199').onclick = () => openCheckout(19900, "PRO ₹199 (1 महीना)");
-$('buy499').onclick = () => openCheckout(49900, "PRO ₹499 (3 महीने)");
+$('buy199').onclick = () => openCheckout("m1", "PRO ₹199 (1 महीना)");
+$('buy499').onclick = () => openCheckout("m3", "PRO ₹499 (3 महीने)");
 
 $('run').onclick = async () => {
   const prompt = $('prompt').value.trim();

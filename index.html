@@ -1,77 +1,89 @@
 <!doctype html>
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b63f6">
+<link rel="manifest" href="/manifest.json">
 <title>मेरा साथी — Mera Shathi</title>
 <style>
-:root{--bg:#0b1120;--card:#111827;--card2:#1e293b;--line:#293548;--text:#f8fafc;--muted:#94a3b8;--accent:#f59e0b;--ok:#10b981}
+:root{--bg:#f4f7fb;--card:#ffffff;--line:#dbe3ef;--text:#0f172a;--muted:#64748b;--blue:#0b63f6;--blue2:#084ec4;--pill:#eef4ff;--ok:#0f9d58}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1e293b 0%,var(--bg) 55%);color:var(--text);font:15px/1.55 system-ui,-apple-system,sans-serif;padding-bottom:4.5rem}
-main{max-width:34rem;margin:auto;padding:.9rem}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.75rem}
-.brand{display:flex;align-items:center;gap:.55rem}
-.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111827;font-weight:800}
-h1{font-size:1.15rem;margin:0}
-.badge{font-size:.75rem;padding:.22rem .6rem;border-radius:999px;background:#1e293b;border:1px solid var(--line);color:#cbd5e1}
-.card{background:rgba(17,24,39,.92);border:1px solid var(--line);border-radius:18px;padding:1rem;margin-top:.8rem;box-shadow:0 12px 30px rgba(0,0,0,.28)}
-.user-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
-.email{font-weight:600;font-size:.92rem;word-break:break-all}
-.btn-row{display:flex;flex-wrap:wrap;gap:.45rem}
-button{font:inherit;border:0;border-radius:12px;padding:.62rem .85rem;font-weight:600;cursor:pointer;transition:.15s}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,sans-serif;padding-bottom:4.5rem}
+main{max-width:34rem;margin:auto;padding:1rem .9rem}
+h1{margin:0;font-size:1.7rem;line-height:1.2}
+.sub{margin:.2rem 0 .9rem;color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem;margin-top:.85rem;box-shadow:0 6px 20px rgba(15,23,42,.05)}
+.auth-note{margin:0 0 .85rem;font-size:.98rem;color:#1e293b}
+.user-line{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.7rem;flex-wrap:wrap}
+.email{font-weight:700;font-size:.92rem;word-break:break-all}
+.badge{font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:var(--pill);color:var(--blue);border:1px solid #bfd6ff}
+.btn-row{display:flex;flex-wrap:wrap;gap:.5rem}
+button{font:inherit;border:0;border-radius:12px;padding:.72rem .95rem;font-weight:700;cursor:pointer}
 button:active{transform:scale(.98)}
-.btn-primary{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111827;flex:1}
-.btn-ok{background:var(--ok);color:#06281e}
-.btn-soft{background:var(--card2);color:var(--text);border:1px solid var(--line)}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:.7rem}
-.mode{background:var(--card2);color:#e2e8f0;border:1px solid var(--line);padding:.55rem .35rem;font-size:.82rem;line-height:1.2}
-.mode.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:transparent}
-textarea{width:100%;background:#090f1d;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:.75rem;font:inherit;resize:vertical}
-.file-box{display:flex;align-items:center;gap:.6rem;margin-top:.65rem;padding:.55rem .7rem;border-radius:14px;border:1px dashed #3b4c66;background:#090f1d}
-.file-box input{font-size:.82rem;color:var(--muted);width:100%}
-.preview{margin-top:.6rem;max-height:170px;width:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
-.actions{display:flex;gap:.45rem;margin-top:.7rem}
-.out{margin-top:.85rem;padding:.9rem;border-radius:14px;background:#090f1d;border:1px solid var(--line);white-space:pre-wrap;font-size:.94rem;line-height:1.65}
-small{display:block;color:var(--muted);margin-top:.55rem;font-size:.78rem}
+.btn-blue{background:var(--blue);color:#fff;width:100%}
+.btn-blue.inline{width:auto;flex:1}
+.btn-pro{background:var(--ok);color:#fff;flex:1}
+.btn-soft{background:#f1f5f9;color:var(--text);border:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;background:#f1f5f9;padding:.3rem;border-radius:14px}
+.tab{background:transparent;color:#334155;padding:.62rem .4rem;font-size:.86rem;border-radius:11px}
+.tab.on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.subtabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}
+.subtab{background:#fff;color:#1e293b;border:1.5px solid #cbd5e1;border-radius:999px;padding:.38rem .85rem;font-size:.86rem}
+.subtab.on{border-color:var(--blue);color:var(--blue);background:var(--pill)}
+.drop{display:block;border:1.5px dashed #94a3b8;border-radius:16px;padding:1rem;text-align:center;color:#334155;background:#fafcff;cursor:pointer;font-size:.92rem}
+.drop input{display:none}
+.preview{margin-top:.65rem;max-height:170px;width:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+textarea{width:100%;margin-top:.8rem;background:#fff;color:var(--text);border:2px solid var(--blue);border-radius:16px;padding:.85rem;font:inherit;resize:vertical}
+.actions{display:flex;gap:.5rem;margin-top:.8rem}
+.out-wrap{margin-top:.9rem;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;padding:.9rem;white-space:pre-wrap;font-size:.95rem;line-height:1.65}
+small{display:block;color:var(--muted);margin-top:.6rem;font-size:.78rem}
 [hidden]{display:none!important}
 </style>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script></head><body><main>
-  <div class="topbar">
-    <div class="brand"><div class="logo">✦</div><h1>मेरा साथी</h1></div>
-    <span class="badge" id="planBadge">FREE</span>
-  </div>
+  <h1>मेरा साथी</h1>
+  <div class="sub">सीधा, शांत, काम की बात</div>
 
   <div class="card">
-    <div class="user-row">
-      <div class="email" id="who">Google से लॉगिन करें।</div>
+    <p class="auth-note" id="who">अपना डेटा और PRO प्लान सेव रखने के लिए Google से साइन इन करें।</p>
+    <div class="user-line" id="userMeta" hidden>
+      <span class="email" id="emailTxt"></span>
+      <span class="badge" id="planBadge">FREE</span>
     </div>
     <div class="btn-row">
-      <button class="btn-primary" id="login">Google से लॉगिन</button>
-      <button class="btn-ok" id="buy" hidden>PRO ₹99</button>
+      <button class="btn-blue" id="login">Google से लॉगिन करें</button>
+      <button class="btn-pro" id="buy199" hidden>PRO ₹199</button>
+      <button class="btn-pro" id="buy499" hidden>PRO ₹499</button>
       <button class="btn-soft" id="sync" hidden>स्टेटस</button>
       <button class="btn-soft" id="logout" hidden>Logout</button>
     </div>
   </div>
 
   <div class="card">
-    <div class="modes">
-      <button class="mode on" data-mode="astro">कुंडली</button>
-      <button class="mode" data-mode="samudrik">समुद्रशास्त्र</button>
-      <button class="mode" data-mode="photo">फ़ोटो प्रॉम्प्ट</button>
-      <button class="mode" data-mode="invite">कार्ड</button>
+    <div class="tabs">
+      <button class="tab on" data-group="astroGroup" data-mode="kundli">कुंडली व हस्तरेखा</button>
+      <button class="tab" data-group="none" data-mode="photo">फ़ोटो प्रॉम्प्ट</button>
+      <button class="tab" data-group="none" data-mode="invite">निमंत्रण कार्ड</button>
     </div>
 
-    <textarea id="prompt" rows="3" maxlength="500" placeholder="जन्म तिथि, समय, स्थान और प्रश्न लिखें"></textarea>
-
-    <div class="file-box">
-      <input id="fileInput" type="file" accept="image/*">
+    <div class="subtabs" id="astroGroup">
+      <button class="subtab on" data-mode="kundli">कुंडली</button>
+      <button class="subtab" data-mode="palmistry">हस्तरेखा</button>
+      <button class="subtab" data-mode="samudrik">सामुद्रिक शास्त्र</button>
     </div>
+
+    <label class="drop" for="fileInput">
+      <span id="fileLabel">फ़ोटो या फ़ाइल चुनें (हाथ/चेहरे की फ़ोटो, कुंडली PDF या रेफ़रेंस इमेज)</span>
+      <input id="fileInput" type="file" accept="image/*,application/pdf">
+    </label>
     <img id="preview" class="preview" alt="Preview" hidden>
 
+    <textarea id="prompt" rows="4" maxlength="500" placeholder="जैसे: 25/12/2007, दोपहर 12 बजे, नवादा (बिहार) — या कुंडली PDF अपलोड करें..."></textarea>
+
     <div class="actions">
-      <button class="btn-primary" id="run">AI चलाएँ</button>
-      <button class="btn-soft" id="copy">कॉपी</button>
-      <button class="btn-soft" id="newChat" type="button">नई चैट</button>
+      <button class="btn-blue inline" id="run">AI चलाएँ</button>
+      <button class="btn-soft" id="copy">कॉपी करें</button>
+      <button class="btn-soft" id="newChat" type="button">साफ़ करें</button>
     </div>
 
-    <div class="out" id="out">यहाँ परिणाम दिखेगा।</div>
+    <div class="out-wrap" id="out">यहाँ जवाब दिखेगा।</div>
     <small>AI के जवाब गलत हो सकते हैं। ज्योतिष आस्था का विषय है।</small>
   </div>
 </main>
@@ -90,31 +102,49 @@ const auth = getAuth(initializeApp({
 }));
 
 const $ = i => document.getElementById(i);
-const say = t => $('who').textContent = t;
+let token = "", userId = "", mode = "kundli", attachedFile = null;
 
-let token = "", userId = "", mode = "astro", attachedFile = null;
-
-const hints = {
-  astro: "जन्म तिथि, समय, स्थान और प्रश्न लिखें",
-  samudrik: "चेहरे या हथेली की फ़ोटो चुनें और प्रश्न लिखें",
-  photo: "पुरानी फ़ोटो की हालत बताएँ",
-  invite: "नाम, जगह, तारीख और अवसर लिखें"
+const placeholders = {
+  kundli: "जैसे: 25/12/2007, दोपहर 12 बजे, नवादा (बिहार) — या कुंडली PDF अपलोड करें...",
+  palmistry: "हथेली की फ़ोटो चुनें और जीवन/करियर/विवाह से जुड़ा प्रश्न लिखें...",
+  samudrik: "चेहरे या हथेली की फ़ोटो चुनें और प्रश्न लिखें...",
+  photo: "पुरानी या सामान्य फ़ोटो की हालत और मनचाहा स्टाइल लिखें...",
+  invite: "नाम, जगह, तारीख, समय और अवसर लिखें..."
 };
 
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
-  mode = b.dataset.mode;
-  document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
-  $('prompt').placeholder = hints[mode];
-});
+function setMode(nextMode) {
+  mode = nextMode;
+  const isAstro = ["kundli", "palmistry", "samudrik"].includes(mode);
+  $('astroGroup').hidden = !isAstro;
+  document.querySelectorAll('.tab').forEach(t => {
+    const active = (t.dataset.mode === "kundli" && isAstro) || t.dataset.mode === mode;
+    t.classList.toggle('on', active);
+  });
+  document.querySelectorAll('.subtab').forEach(s => s.classList.toggle('on', s.dataset.mode === mode));
+  $('prompt').placeholder = placeholders[mode] || placeholders.kundli;
+}
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(t.dataset.mode));
+document.querySelectorAll('.subtab').forEach(s => s.onclick = () => setMode(s.dataset.mode));
 
 $('fileInput').onchange = e => {
   const f = e.target.files?.[0];
-  if (!f) { attachedFile = null; $('preview').hidden = true; return; }
+  if (!f) {
+    attachedFile = null;
+    $('preview').hidden = true;
+    $('fileLabel').textContent = "फ़ोटो या फ़ाइल चुनें (हाथ/चेहरे की फ़ोटो, कुंडली PDF या रेफ़रेंस इमेज)";
+    return;
+  }
   const reader = new FileReader();
   reader.onload = () => {
     attachedFile = { name: f.name, type: f.type, dataUrl: reader.result };
-    $('preview').src = reader.result;
-    $('preview').hidden = false;
+    $('fileLabel').textContent = "चुनी गई फ़ाइल: " + f.name;
+    if (f.type.startsWith("image/")) {
+      $('preview').src = reader.result;
+      $('preview').hidden = false;
+    } else {
+      $('preview').hidden = true;
+    }
   };
   reader.readAsDataURL(f);
 };
@@ -159,49 +189,62 @@ async function askWorker(user, currentMode, message, file) {
 async function sync() {
   try {
     const s = await api('/status');
-    $('buy').hidden = s.pro;
+    $('buy199').hidden = $('buy499').hidden = s.pro;
     $('planBadge').textContent = s.pro ? "PRO" : "FREE";
-    say(auth.currentUser.email + (s.pro ? " • " + new Date(s.expiresAt).toLocaleDateString('hi-IN') + " तक" : ""));
+    $('emailTxt').textContent = auth.currentUser.email + (s.pro ? " • " + new Date(s.expiresAt).toLocaleDateString('hi-IN') + " तक" : "");
   } catch (e) {
-    say("त्रुटि: " + e.message);
+    $('emailTxt').textContent = "त्रुटि: " + e.message;
   }
 }
 
 onAuthStateChanged(auth, async u => {
   token = ""; userId = "";
   $('login').hidden = !!u;
-  $('sync').hidden = $('logout').hidden = !u;
-  $('buy').hidden = true;
+  $('userMeta').hidden = $('sync').hidden = $('logout').hidden = !u;
+  $('buy199').hidden = $('buy499').hidden = true;
   $('planBadge').textContent = "FREE";
-  if (!u) return say("Google से लॉगिन करें।");
+  if (!u) {
+    $('who').hidden = false;
+    $('who').textContent = "अपना डेटा और PRO प्लान सेव रखने के लिए Google से साइन इन करें।";
+    return;
+  }
+  $('who').hidden = true;
+  $('emailTxt').textContent = u.email;
   try {
     const d = await api('/login', { idToken: await u.getIdToken(), appId: APP_ID });
     token = d.token; userId = d.userId;
     await sync();
   } catch (e) {
-    say("लॉगिन त्रुटि: " + e.message);
+    $('who').hidden = false;
+    $('who').textContent = "लॉगिन त्रुटि: " + e.message;
   }
 });
 
-$('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => say("लॉगिन त्रुटि: " + e.code));
+$('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => {
+  $('who').hidden = false;
+  $('who').textContent = "लॉगिन त्रुटि: " + e.code;
+});
 $('logout').onclick = () => signOut(auth);
 $('sync').onclick = sync;
 
-$('buy').onclick = () => {
-  if (!token) return say("पहले लॉगिन पूरा होने दें।");
-  if (!window.Razorpay) return say("Razorpay लोड नहीं हुआ, इंटरनेट जाँचें।");
+function openCheckout(amount, planLabel) {
+  if (!token) return alert("पहले लॉगिन पूरा होने दें।");
+  if (!window.Razorpay) return alert("Razorpay लोड नहीं हुआ, इंटरनेट जाँचें।");
   new Razorpay({
-    key: RAZORPAY_KEY, amount: 9900, currency: "INR",
-    name: "Mera Shathi PRO", description: "30 दिन",
+    key: RAZORPAY_KEY, amount, currency: "INR",
+    name: "Mera Shathi PRO", description: planLabel,
     prefill: { email: auth.currentUser.email },
-    notes: { app_id: APP_ID, user_id: userId },
-    handler: () => { say("पेमेंट मिला, PRO चालू हो रहा है..."); setTimeout(sync, 4000); }
+    notes: { app_id: APP_ID, user_id: userId, plan: planLabel },
+    handler: () => { $('emailTxt').textContent = "पेमेंट मिला, PRO चालू हो रहा है..."; setTimeout(sync, 4000); }
   }).open();
-};
+}
+
+$('buy199').onclick = () => openCheckout(19900, "PRO ₹199");
+$('buy499').onclick = () => openCheckout(49900, "PRO ₹499");
 
 $('run').onclick = async () => {
   const prompt = $('prompt').value.trim();
-  if (!prompt && !attachedFile) return $('out').textContent = "पहले कुछ लिखें या फ़ोटो चुनें।";
+  if (!prompt && !attachedFile) return $('out').textContent = "पहले कुछ लिखें या फ़ोटो/फ़ाइल चुनें।";
   if (!auth.currentUser) return $('out').textContent = "पहले लॉगिन करें।";
   $('run').disabled = true;
   $('out').textContent = "जवाब तैयार हो रहा है...";
@@ -221,7 +264,12 @@ $('newChat').onclick = () => {
   attachedFile = null;
   $('preview').src = "";
   $('preview').hidden = true;
-  $('out').textContent = "यहाँ परिणाम दिखेगा।";
+  $('fileLabel').textContent = "फ़ोटो या फ़ाइल चुनें (हाथ/चेहरे की फ़ोटो, कुंडली PDF या रेफ़रेंस इमेज)";
+  $('out').textContent = "यहाँ जवाब दिखेगा।";
   $('prompt').focus();
 };
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
 </script></body></html>

@@ -1,238 +1,170 @@
 <!doctype html>
-<html lang="hi">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>मेरा साथी</title>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f6fb; color: #18181b; }
-    .container { max-width: 540px; margin: 0 auto; }
-    .header, .card { background: #fff; padding: 14px 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 12px; }
-    .header { display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { margin: 0; font-size: 20px; color: #1d4ed8; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .tab-btn { background: #e4e4e7; color: #27272a; border: none; border-radius: 10px; padding: 10px; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: #2563eb; color: #fff; }
-    button, select { border: none; border-radius: 8px; font-size: 14px; cursor: pointer; }
-    .btn-primary { background: #2563eb; color: #fff; width: 100%; padding: 10px 16px; font-weight: 600; }
-    .btn-outline { background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8; padding: 7px 12px; font-size: 13px; font-weight: 600; }
-    .chat-box { height: 280px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
-    .msg { max-width: 85%; padding: 9px 12px; border-radius: 10px; font-size: 14px; white-space: pre-wrap; }
-    .msg.user { align-self: flex-end; background: #2563eb; color: #fff; }
-    .msg.bot { align-self: flex-start; background: #e4e4e7; color: #18181b; }
-    .msg img { max-width: 180px; border-radius: 8px; display: block; margin-top: 6px; }
-    .chat-form { display: flex; gap: 8px; }
-    .chat-form input { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .status { font-size: 13px; background: #f4f4f5; padding: 10px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; }
-    .plan-item { border: 2px solid #e4e4e7; border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; }
-    .plan-item.selected { border-color: #2563eb; background: #eff6ff; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>मेरा साथी</h1>
-      <button id="logoutBtn" class="btn-outline" type="button" style="display:none;">लॉगआउट</button>
-    </div>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mera Shathi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f172a;color:#f8fafc;font:16px/1.5 system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1rem}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:1rem;margin-top:.9rem}
+button,textarea,input[type=file]{font:inherit;width:100%;padding:.65rem;margin-top:.5rem;border-radius:10px;border:1px solid #334155}
+textarea{background:#0f172a;color:#f8fafc}input[type=file]{background:#0f172a;color:#cbd5e1}
+button{background:#f59e0b;color:#111827;border:0;font-weight:600;cursor:pointer}
+button.on{background:#10b981}.row{display:flex;gap:.4rem}.out{white-space:pre-wrap;margin-top:.75rem}
+small{color:#94a3b8;display:block;margin-top:.4rem}[hidden]{display:none}
+</style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script></head><body><main>
+<h2>मेरा साथी</h2>
+<div class="card"><div id="who">Google से लॉगिन करें।</div>
+<button id="login">Google से लॉगिन</button>
+<button id="buy" hidden>PRO लें – ₹99 (30 दिन)</button>
+<button id="sync" hidden>PRO स्टेटस जाँचें</button>
+<button id="logout" hidden>Logout</button></div>
+<div class="card">
+<div class="row">
+  <button data-mode="astro" class="on">कुंडली</button>
+  <button data-mode="samudrik">समुद्रशास्त्र</button>
+  <button data-mode="photo">फ़ोटो प्रॉम्प्ट</button>
+  <button data-mode="invite">कार्ड</button>
+</div>
+<textarea id="prompt" rows="4" maxlength="500" placeholder="जन्म तिथि, समय, स्थान और प्रश्न लिखें"></textarea>
+<input id="fileInput" type="file" accept="image/*">
+<small id="fileInfo">कोई फ़ोटो नहीं चुनी गई।</small>
+<button id="run">AI चलाएँ</button><button id="copy">कॉपी करें</button>
+<div class="out" id="out">यहाँ परिणाम दिखेगा।</div>
+<small>AI के जवाब गलत हो सकते हैं। ज्योतिष आस्था का विषय है।</small></div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
-    <div id="loginView" class="card">
-      <h2 style="margin-top:0;">स्वागत है!</h2>
-      <p style="font-size:14px; color:#52525b;">आगे बढ़ने के लिए Google अकाउंट से लॉगिन करें।</p>
-      <button id="loginBtn" class="btn-primary" type="button">Google से लॉगिन करें</button>
-      <div id="loginStatus" class="status" style="display:none;"></div>
-    </div>
+const WORKER = "https://restless-salad-f86b.kksjmd925.workers.dev";
+const APP_ID = "mera_shathi";
+const RAZORPAY_KEY = "rzp_live_KvLoiuXAndVbfX";
 
-    <div id="appView" style="display:none;">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div><strong id="userName">User</strong><br><span id="userEmail" style="font-size:13px; color:#52525b;"></span></div>
-        <span id="planBadge" style="background:#f4f4f5; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">Free</span>
-      </div>
+const auth = getAuth(initializeApp({
+  apiKey: "AIzaSyDPrg6Mt2HDxdfvKvnZFEmpAchCAnnbF2U",
+  authDomain: "astroshubh-c5c52.firebaseapp.com",
+  projectId: "astroshubh-c5c52"
+}));
 
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="dashTab" type="button">Dashboard</button>
-        <button class="tab-btn" data-tab="chatTab" type="button">Chat</button>
-        <button class="tab-btn" data-tab="plansTab" type="button">Plans</button>
-      </div>
+const $ = i => document.getElementById(i);
+const say = t => $('who').textContent = t;
 
-      <div id="dashTab" class="tab-panel card">
-        <h3 style="margin-top:0;">डैशबोर्ड</h3>
-        <div id="dashInfo" class="status">प्लान: Free</div>
-      </div>
+let token = "", userId = "", mode = "astro", attachedFile = null;
 
-      <div id="chatTab" class="tab-panel card" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <select id="aiMode" style="padding:8px; border:1px solid #cbd5e1; background:#fff;">
-            <option value="general">सामान्य चैट</option>
-            <option value="kundli">कुंडली</option>
-            <option value="hastrekha">हस्तरेखा</option>
-            <option value="samudrik">समुद्रशास्त्र</option>
-            <option value="photo_prompt">फ़ोटो प्रॉम्प्ट</option>
-            <option value="invitation">निमंत्रण कार्ड</option>
-          </select>
-          <button id="attachBtn" class="btn-outline" type="button">फ़ाइल / फ़ोटो</button>
-          <input id="fileInput" type="file" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none;" />
-        </div>
-        <div id="fileLabel" style="font-size:12px; color:#52525b; margin-top:6px;"></div>
-        <div id="chatBox" class="chat-box"></div>
-        <form id="chatForm" class="chat-form">
-          <input id="chatInput" type="text" placeholder="कुछ लिखें..." autocomplete="off" />
-          <button class="btn-primary" type="submit" style="width:auto;">भेजें</button>
-        </form>
-      </div>
+const hints = {
+  astro: "जन्म तिथि, समय, स्थान और प्रश्न लिखें",
+  samudrik: "चेहरे या हथेली की फ़ोटो चुनें और प्रश्न लिखें",
+  photo: "पुरानी फ़ोटो की हालत बताएँ",
+  invite: "नाम, जगह, तारीख और अवसर लिखें"
+};
 
-      <div id="plansTab" class="tab-panel card" style="display:none;">
-        <div class="plan-item selected" data-amount="19900" data-name="Basic Plan"><strong>Basic Plan</strong><strong>₹199</strong></div>
-        <div class="plan-item" data-amount="49900" data-name="Pro Plan"><strong>Pro Plan</strong><strong>₹499</strong></div>
-        <button id="payBtn" class="btn-primary" type="button">Razorpay से ₹199 पेमेंट करें</button>
-        <div id="paymentStatus" class="status" style="display:none;"></div>
-      </div>
-    </div>
-  </div>
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+  $('prompt').placeholder = hints[mode];
+});
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+$('fileInput').onchange = e => {
+  const f = e.target.files?.[0];
+  if (!f) { attachedFile = null; $('fileInfo').textContent = "कोई फ़ोटो नहीं चुनी गई।"; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    attachedFile = { name: f.name, type: f.type, dataUrl: reader.result };
+    $('fileInfo').textContent = "चुनी गई फ़ोटो: " + f.name;
+  };
+  reader.readAsDataURL(f);
+};
 
-    const RAZORPAY_KEY_ID = "rzp_live_KvLoiuXAndVbfX";
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const loginStatus = document.getElementById("loginStatus");
-    const loginView = document.getElementById("loginView");
-    const appView = document.getElementById("appView");
-    const showLoginMsg = (m) => { loginStatus.style.display = "block"; loginStatus.textContent = m; };
-
-    const auth = getAuth(initializeApp({
-      apiKey: "AIzaSyDgoSvnSAbx3PunEBqh51UdpJUgxaneWPA",
-      authDomain: "humara-shathi.firebaseapp.com",
-      projectId: "humara-shathi",
-      appId: "1:452360821325:web:7b8524a03b5d2cb87b1a04"
-    }));
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
-const WORKER_URL = "https://restless-salad-f86b.kksjmd925.workers.dev";
-
-async function askWorker(user, mode, message, file) {
-  const token = await user.getIdToken();
-  const res = await fetch(`${WORKER_URL}/chat`, {
-    method: "POST",
+async function api(path, body) {
+  const r = await fetch(WORKER + path, {
+    method: body ? "POST" : "GET",
     headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${token}`
+      ...(body && { "Content-Type": "application/json" }),
+      ...(token && { Authorization: "Bearer " + token })
     },
-    body: JSON.stringify({ uid: user.uid, mode, message, file })
+    body: body && JSON.stringify(body)
   });
-  const data = await res.json().catch(() => ({}));
-  if (res.ok && data.reply) return data.reply;
-  return data.error || `[${mode}] सर्वर से जवाब नहीं मिला (${res.status})।`;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Server error (" + r.status + ")");
+  return d;
 }
 
-    let currentUser = null;
-    let attachedFile = null;
-    let selectedPlan = { amount: 19900, name: "Basic Plan", label: "₹199" };
+async function askWorker(user, currentMode, message, file) {
+  const firebaseToken = await user.getIdToken();
+  const payload = { uid: user.uid, mode: currentMode, message, file };
 
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
-        document.querySelectorAll(".tab-panel").forEach((p) => (p.style.display = p.id === b.dataset.tab ? "block" : "none"));
-      };
+  for (const path of ["/chat", "/ai"]) {
+    const res = await fetch(WORKER + path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + firebaseToken,
+        ...(token && { "X-Session-Token": token })
+      },
+      body: JSON.stringify(payload)
     });
+    if (res.status === 404 && path === "/chat") continue;
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.reply) return data.reply;
+    if (!res.ok && path === "/chat") continue;
+    return data.error || `[${currentMode}] सर्वर से जवाब नहीं मिला (${res.status})।`;
+  }
+  return `[${currentMode}] सर्वर से जवाब नहीं मिला।`;
+}
 
-    document.querySelectorAll(".plan-item").forEach((item) => {
-      item.onclick = () => {
-        document.querySelectorAll(".plan-item").forEach((i) => i.classList.remove("selected"));
-        item.classList.add("selected");
-        selectedPlan = { amount: Number(item.dataset.amount), name: item.dataset.name, label: `₹${Number(item.dataset.amount) / 100}` };
-        document.getElementById("payBtn").textContent = `Razorpay से ${selectedPlan.label} पेमेंट करें`;
-      };
-    });
+async function sync() {
+  try {
+    const s = await api('/status');
+    $('buy').hidden = s.pro;
+    say(auth.currentUser.email + (s.pro ? " • PRO " + new Date(s.expiresAt).toLocaleDateString('hi-IN') + " तक" : " • FREE"));
+  } catch (e) {
+    say("त्रुटि: " + e.message);
+  }
+}
 
-    const fileInput = document.getElementById("fileInput");
-    const fileLabel = document.getElementById("fileLabel");
-    document.getElementById("attachBtn").onclick = () => fileInput.click();
-    fileInput.onchange = () => {
-      const f = fileInput.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { attachedFile = { name: f.name, type: f.type, dataUrl: r.result }; fileLabel.textContent = `चुनी गई फ़ाइल: ${f.name}`; };
-      r.readAsDataURL(f);
-    };
+onAuthStateChanged(auth, async u => {
+  token = ""; userId = "";
+  $('login').hidden = !!u;
+  $('sync').hidden = $('logout').hidden = !u;
+  $('buy').hidden = true;
+  if (!u) return say("Google से लॉगिन करें।");
+  try {
+    const d = await api('/login', { idToken: await u.getIdToken(), appId: APP_ID });
+    token = d.token; userId = d.userId;
+    await sync();
+  } catch (e) {
+    say("लॉगिन त्रुटि: " + e.message);
+  }
+});
 
-    const appendMsg = (role, text, file) => {
-      const d = document.createElement("div");
-      d.className = `msg ${role}`;
-      d.textContent = text;
-      if (file?.type?.startsWith("image/") && file.dataUrl) {
-        const img = document.createElement("img");
-        img.src = file.dataUrl;
-        d.appendChild(img);
-      }
-      const box = document.getElementById("chatBox");
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
-    };
+$('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => say("लॉगिन त्रुटि: " + e.code));
+$('logout').onclick = () => signOut(auth);
+$('sync').onclick = sync;
 
-    onAuthStateChanged(auth, (u) => {
-      currentUser = u;
-      loginView.style.display = u ? "none" : "block";
-      appView.style.display = u ? "block" : "none";
-      logoutBtn.style.display = u ? "inline-block" : "none";
-      if (u) {
-        document.getElementById("userName").textContent = u.displayName || "User";
-        document.getElementById("userEmail").textContent = u.email || "";
-        const saved = JSON.parse(localStorage.getItem(`ms_plan_${u.uid}`) || "null");
-        document.getElementById("planBadge").textContent = saved ? `${saved.planName} Active` : "Free";
-        document.getElementById("dashInfo").textContent = saved ? `प्लान: ${saved.planName}\nPayment ID: ${saved.paymentId}` : "प्लान: Free";
-      }
-    });
+$('buy').onclick = () => {
+  if (!token) return say("पहले लॉगिन पूरा होने दें।");
+  if (!window.Razorpay) return say("Razorpay लोड नहीं हुआ, इंटरनेट जाँचें।");
+  new Razorpay({
+    key: RAZORPAY_KEY, amount: 9900, currency: "INR",
+    name: "Mera Shathi PRO", description: "30 दिन",
+    prefill: { email: auth.currentUser.email },
+    notes: { app_id: APP_ID, user_id: userId },
+    handler: () => { say("पेमेंट मिला, PRO चालू हो रहा है..."); setTimeout(sync, 4000); }
+  }).open();
+};
 
-    loginBtn.onclick = async () => {
-      showLoginMsg("Google लॉगिन खुल रहा है...");
-      try {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        await signInWithPopup(auth, provider);
-        loginStatus.style.display = "none";
-      } catch (e) {
-        showLoginMsg(`एरर: ${e.code || ""} ${e.message || e}`);
-      }
-    };
+$('run').onclick = async () => {
+  const prompt = $('prompt').value.trim();
+  if (!prompt && !attachedFile) return $('out').textContent = "पहले कुछ लिखें या फ़ोटो चुनें।";
+  if (!auth.currentUser) return $('out').textContent = "पहले लॉगिन करें।";
+  $('run').disabled = true;
+  $('out').textContent = "जवाब तैयार हो रहा है...";
+  try {
+    $('out').textContent = await askWorker(auth.currentUser, mode, prompt, attachedFile);
+  } catch (e) {
+    $('out').textContent = e.message;
+  }
+  $('run').disabled = false;
+};
 
-    logoutBtn.onclick = () => signOut(auth);
-
-    document.getElementById("chatForm").onsubmit = (e) => {
-      e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text && !attachedFile) return;
-      const mode = document.getElementById("aiMode").value;
-      const file = attachedFile;
-      appendMsg("user", text || `${mode} फ़ाइल`, file);
-      input.value = "";
-      attachedFile = null;
-      fileInput.value = "";
-      fileLabel.textContent = "";
-      appendMsg("bot", `[${mode}] ${file ? `फ़ाइल "${file.name}" मिली। ` : ""}विश्लेषण तैयार है।`);
-    };
-
-    document.getElementById("payBtn").onclick = () => {
-      if (!currentUser) return;
-      const ps = document.getElementById("paymentStatus");
-      ps.style.display = "block";
-      ps.textContent = "Razorpay खुल रहा है...";
-      new Razorpay({
-        key: RAZORPAY_KEY_ID,
-        amount: selectedPlan.amount,
-        currency: "INR",
-        name: "मेरा साथी",
-        description: selectedPlan.name,
-        prefill: { name: currentUser.displayName || "", email: currentUser.email || "" },
-        handler: (res) => {
-          localStorage.setItem(`ms_plan_${currentUser.uid}`, JSON.stringify({ planName: selectedPlan.name, paymentId: res.razorpay_payment_id }));
-          ps.textContent = `पेमेंट सफल: ${res.razorpay_payment_id}`;
-        }
-      }).open();
-    };
-  </script>
-</body>
-</html>
+$('copy').onclick = () => navigator.clipboard?.writeText($('out').textContent);
+</script></body></html>
